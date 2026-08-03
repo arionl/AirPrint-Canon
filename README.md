@@ -52,8 +52,9 @@ or the `.env` file:
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PRINTER_IP` | *(required)* | LAN IP address of the printer |
-| `PRINTER_NAME` | `Canon_MF8350CDN` | CUPS queue name (shown on iOS) |
+| `PRINTER_IP` | *(required)* | LAN IP address or hostname of the printer |
+| `PRINTER_DISPLAY_NAME` | `Canon MF8350CDN (Office AirPrint)` | Name shown in the iOS Print dialog |
+| `PRINTER_NAME` | `Canon_MF8350CDN` | Internal CUPS queue name (not shown to users) |
 | `PRINTER_PROTOCOL` | `socket` | Connection protocol: `socket`, `lpd`, or `ipp` |
 | `CUPS_ADMIN_PASSWORD` | `printadmin` | Password for CUPS web admin (user: `admin`) |
 | `AVAHI_HOSTNAME` | `airprint-server` | mDNS hostname (`.local` is appended) |
@@ -106,6 +107,20 @@ the Canon MF8350CDN.
 This container **requires host networking** (`network_mode: host`) for
 mDNS/Bonjour discovery to work. Docker's default bridge network blocks
 multicast, which iOS needs to discover AirPrint printers.
+
+### Avahi interface
+
+The file `config/avahi-daemon.conf` restricts mDNS broadcasts to a single
+interface via `allow-interfaces`. The default is `eth0`, but you should
+update this to match the primary network interface on your Docker host:
+
+```bash
+# Find your primary interface
+ip -brief addr show
+
+# Edit config/avahi-daemon.conf and set allow-interfaces accordingly
+# Common values: eth0, ens18, enp3s0, wlan0
+```
 
 If your Docker host already runs Avahi or another mDNS service, you may
 need to stop it to avoid port 5353 conflicts:
