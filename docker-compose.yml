@@ -15,8 +15,9 @@ services:
       # The Canon MF8350CDN's LAN IP address.
       - PRINTER_IP=${PRINTER_IP:?Set PRINTER_IP in .env file}
 
-      # Queue name as it appears in CUPS and on iOS.
-      - PRINTER_NAME=Canon_MF8350CDN
+      # Internal CUPS queue name (used in lpadmin, PPD paths, lpstat).
+      # Not user-visible — rarely needs changing.
+      - PRINTER_NAME=${PRINTER_NAME:-Canon_MF8350CDN}
 
       # Connection protocol: socket (port 9100), lpd, or ipp
       - PRINTER_PROTOCOL=socket
@@ -28,7 +29,7 @@ services:
       - AVAHI_HOSTNAME=airprint-server
 
       # ── Display name shown in iOS print dialog ──
-      - PRINTER_DISPLAY_NAME=AI Agent Printer
+      - PRINTER_DISPLAY_NAME=${PRINTER_DISPLAY_NAME:?Set PRINTER_DISPLAY_NAME in .env file}
 
     volumes:
       # Persist CUPS config (printers, PPDs, passwords) across restarts
