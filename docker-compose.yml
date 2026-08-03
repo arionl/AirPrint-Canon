@@ -1,0 +1,38 @@
+services:
+  airprint-server:
+    build: .
+    image: airprint-server:latest
+    container_name: airprint-server
+    restart: unless-stopped
+
+    # Host networking is required for mDNS/Bonjour discovery.
+    # Docker's bridge network blocks multicast, which iOS needs to find
+    # AirPrint printers.
+    network_mode: host
+
+    environment:
+      # ── Printer configuration ──
+      # The Canon MF8350CDN's LAN IP address.
+      - PRINTER_IP=${PRINTER_IP:?Set PRINTER_IP in .env file}
+
+      # Queue name as it appears in CUPS and on iOS.
+      - PRINTER_NAME=Canon_MF8350CDN
+
+      # Connection protocol: socket (port 9100), lpd, or ipp
+      - PRINTER_PROTOCOL=socket
+
+      # ── CUPS admin ──
+      - CUPS_ADMIN_PASSWORD=${CUPS_ADMIN_PASSWORD:-printadmin}
+
+      # ── mDNS / Bonjour ──
+      - AVAHI_HOSTNAME=airprint-server
+
+      # ── Display name shown in iOS print dialog ──
+      - PRINTER_DISPLAY_NAME=AI Agent Printer
+
+    volumes:
+      # Persist CUPS config (printers, PPDs, passwords) across restarts
+      - cups-config:/etc/cups
+
+volumes:
+  cups-config:
